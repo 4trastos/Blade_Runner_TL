@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# lapd-status — informe del sistema con estilo LAPD-OS
+ph=$'\e[38;2;116;228;255m'; hi=$'\e[38;2;220;248;255m'; am=$'\e[38;2;255;194;61m'
+dim=$'\e[38;2;43;127;153m'; red=$'\e[38;2;255;59;48m'; rst=$'\e[0m'
+
+bar() { # bar <porcentaje> <ancho>
+  local p=${1%.*} w=${2:-24} f col
+  [ -z "$p" ] && p=0
+  f=$(( p * w / 100 ))
+  col=$ph; [ "$p" -ge 70 ] && col=$am; [ "$p" -ge 90 ] && col=$red
+  printf '%s' "$col"; printf '█%.0s' $(seq 1 $f) 2>/dev/null
+  printf '%s' "$dim"; printf '░%.0s' $(seq 1 $(( w - f ))) 2>/dev/null
+  printf '%s %3s%%' "$rst" "$p"
+}
+row() { printf ' %s%-10s%s %s\n' "$dim" "$1" "$rst" "$2"; }
+
+. /etc/os-release 2>/dev/null
+cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ *//; s/(R)//g; s/(TM)//g; s/ CPU//')
+cores=$(nproc)
+load=$(cut -d' ' -f1-3 /proc/loadavg)
+read -r _ mt _ < <(grep MemTotal /proc/meminfo); read -r _ ma _ < <(grep MemAvailable /proc/meminfo)
+memp=$(( (mt - ma) * 100 / mt ))
+memtxt="$(( (mt - ma) / 1024 )) / $(( mt / 1024 )) MiB"
+diskp=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')
+disktxt=$(df -hP / | awk 'NR==2 {print $3" / "$2}')
+ip=$(hostname -I 2>/dev/null | awk '{print $1}')
+temp=""
+for z in /sys/class/thermal/thermal_zone*/temp; do
+  [ -r "$z" ] || continue
+  t=$(( $(cat "$z") / 1000 )); [ "$t" -gt "${temp:-0}" ] && temp=$t
+done
+bat=""; [ -r /sys/class/power_supply/BAT0/capacity ] && bat=$(cat /sys/class/power_supply/BAT0/capacity)
+
+printf '\n %s╔══════════════════════════════════════════════════════╗%s\n' "$dim" "$rst"
+printf ' %s║%s  LAPD-OS // INFORME DE UNIDAD  %s%-22s%s║%s\n' "$dim" "$am" "$ph" "$(hostname)" "$dim" "$rst"
+printf ' %s╚══════════════════════════════════════════════════════╝%s\n' "$dim" "$rst"
+row "AGENTE"   "${hi}${USER}${rst}"
+row "SISTEMA"  "${PRETTY_NAME:-Linux} // kernel $(uname -r)"
+row "CPU"      "${cpu} (${cores} núcleos) // carga ${load}"
+row "MEMORIA"  "$(bar "$memp") ${dim}${memtxt}${rst}"
+row "DISCO /"  "$(bar "$diskp") ${dim}${disktxt}${rst}"
+[ -n "$temp" ] && row "TÉRMICA" "$(bar "$(( temp > 100 ? 100 : temp ))") ${dim}${temp} °C${rst}"
+[ -n "$bat" ]  && row "BATERÍA" "$(bar "$bat")"
+row "RED"      "${ip:-sin conexión}"
+row "EN LÍNEA" "$(uptime -p | sed 's/^up //')"
+printf ' %s> ESTADO: %sOPERATIVO%s\n\n' "$dim" "$ph" "$rst"

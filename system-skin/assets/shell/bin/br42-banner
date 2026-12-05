@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# BladeRunner 42 // banner de bienvenida del terminal — creado por davgalle
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/bladerunner42/shell"
+cols=$(tput cols 2>/dev/null || echo 80)
+file="$DATA/banner-wide.txt"
+[ "$cols" -lt 118 ] && file="$DATA/banner-compact.txt"
+
+# Degradado cian → azul por líneas
+grad=( "220;248;255" "160;238;255" "116;228;255" "80;200;240" "50;160;210" "40;120;170" )
+i=0
+if [ -r "$file" ]; then
+  while IFS= read -r line; do
+    printf '\e[38;2;%sm%s\e[0m\n' "${grad[$((i % ${#grad[@]}))]}" "$line"
+    i=$((i + 1))
+  done < "$file"
+fi
+
+dim=$'\e[38;2;43;127;153m'; ph=$'\e[38;2;116;228;255m'; am=$'\e[38;2;255;194;61m'; rst=$'\e[0m'
+up=$(uptime -p 2>/dev/null | sed 's/^up //')
+printf '%s LAPD-OS v20.49 %s//%s %s@%s %s//%s %s %s//%s UPTIME %s%s\n' \
+  "$am" "$dim" "$ph" "$USER" "$(hostname)" "$dim" "$ph" "$(date '+%Y.%m.%d %H:%M')" "$dim" "$ph" "${up:-?}" "$rst"
+
+msgs=(
+  "AVISO METEOROLÓGICO: LLUVIA ÁCIDA EN EL SECTOR 4G"
+  "TRÁFICO AÉREO DENSO SOBRE EL DISTRITO CENTRAL"
+  "ARCHIVO GENÉTICO SINCRONIZADO CON WALLACE CORP"
+  "UNIDAD 04-B EN SERVICIO // CANAL 7 CIFRADO"
+  "TODOS LOS SISTEMAS NOMINALES // ESPER EN ESPERA"
+  "RECUERDA: LOS RECUERDOS IMPLANTADOS NO TIENEN GARANTÍA"
+)
+printf '%s > %s%s\n\n' "$dim" "${msgs[$((RANDOM % ${#msgs[@]}))]}" "$rst"
+printf '%s   comandos: %sbr42%s · %sesper <foto>%s · %slapd-status%s · %svk%s · %sbr42-skin%s\n\n' \
+  "$dim" "$ph" "$dim" "$ph" "$dim" "$ph" "$dim" "$ph" "$dim" "$ph" "$rst"

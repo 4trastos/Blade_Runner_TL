@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BladeRunner 42</title>
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="br42.css">
+</head>
+<body data-phosphor="cyan" class="intro-running">
+
+<div class="crt-fx" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     CONTROLES GLOBALES (SIEMPRE VISIBLES)
+     ═══════════════════════════════════════════════════════════════ -->
+<button id="btn-system-menu" type="button" onclick="showLauncher()" hidden>◄ SYSTEM MENU <kbd>ESC</kbd></button>
+<div class="global-switches">
+  <button class="hw-toggle active" id="btn-phosphor" type="button" onclick="togglePhosphor()" title="Tecla P">PHOSPHOR: CYAN</button>
+  <button class="hw-toggle active" id="btn-audio" type="button" onclick="toggleAudio()" title="Tecla M">AUDIO: ON</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     INTRO: ciudad nocturna, lluvia, logo y créditos
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="intro" aria-label="Intro">
+  <canvas id="intro-city"></canvas>
+  <div class="intro-center">
+    <div class="intro-logo" data-logo="big"></div>
+    <div class="intro-credit" id="intro-credit"></div>
+    <div class="intro-press" id="intro-press">PULSA <kbd>ENTER</kbd> O HAZ CLIC PARA ARRANCAR</div>
+  </div>
+  <div class="intro-caption" id="intro-caption"></div>
+  <button class="intro-skip" type="button" onclick="introFinish()">SALTAR ▸</button>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 00: MENÚ PRINCIPAL (LAUNCHER)
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-launcher" class="module active">
+  <div class="bezel launcher-bezel">
+    <div class="screen launcher-screen">
+      <canvas id="launcher-rain" aria-hidden="true"></canvas>
+      <div class="launcher-inner">
+        <div class="launcher-header">
+          <span class="launcher-led"></span>
+          <span>TYRELL CORPORATION // ENTRY TERMINAL 04-B</span>
+          <span class="launcher-clock" data-clock>2049.11.04 // 23:58:00</span>
+        </div>
+
+        <div class="launcher-hero">
+          <div class="launcher-logo" data-logo="small"></div>
+          <pre class="boot-log" id="boot-log" aria-live="polite"></pre>
+        </div>
+
+        <h1 class="launcher-title">SELECT SYSTEM MODULE</h1>
+
+        <div class="launcher-grid">
+          <button class="launcher-card" type="button" onclick="launchModule('lapdos')">
+            <span class="card-badge">01</span>
+            <span class="card-icon">▣</span>
+            <span class="card-title">LAPD-OS TERMINAL</span>
+            <span class="card-desc">ESPER con tus propias fotos, Voight-Kampff, Spinner HUD, Nexus DB con fichas personalizadas, CS-80 Synth y Memory Lab.</span>
+            <span class="card-footer"><span>ESPER • VK • NEXUS • SYNTH • MEMORY</span><kbd>1</kbd></span>
+          </button>
+          <button class="launcher-card" type="button" onclick="launchModule('vidphon')">
+            <span class="card-badge">02</span>
+            <span class="card-icon">☎</span>
+            <span class="card-title">VID-PHON // PAN AM</span>
+            <span class="card-desc">Cabina pública de videollamada: DTMF, monedero, LED rojo, webcam en directo y vídeos propios como llamada entrante.</span>
+            <span class="card-footer"><span>WEBCAM • VÍDEO • SPEED DIAL</span><kbd>2</kbd></span>
+          </button>
+          <button class="launcher-card" type="button" onclick="launchModule('spinner')">
+            <span class="card-badge">03</span>
+            <span class="card-icon">✈</span>
+            <span class="card-title">SPINNER COCKPIT</span>
+            <span class="card-desc">Guía de aproximación, monitor atmosférico, radar de tráfico aéreo, telemetría Drive/Hover/Fly y radio policial.</span>
+            <span class="card-footer"><span>APPROACH • ATMOS • RADAR • RADIO</span><kbd>3</kbd></span>
+          </button>
+          <button class="launcher-card" type="button" onclick="launchModule('wallace')">
+            <span class="card-badge">04</span>
+            <span class="card-icon">⚛</span>
+            <span class="card-title">WALLACE // DNA</span>
+            <span class="card-desc">Secuenciador genético con doble hélice animada, escáner de muestras y comparación humano vs. replicante.</span>
+            <span class="card-footer"><span>SEQUENCER • SCANNER • COMPARISON</span><kbd>4</kbd></span>
+          </button>
+          <button class="launcher-card" type="button" onclick="launchModule('archive')">
+            <span class="card-badge">05</span>
+            <span class="card-icon">◫</span>
+            <span class="card-title">ARCHIVO MULTIMEDIA</span>
+            <span class="card-desc">Todas las fotos y vídeos que has cargado: revisa, borra o abre la carpeta. También puedes arrastrar archivos aquí.</span>
+            <span class="card-footer"><span>FOTOS • VÍDEOS • RECUERDOS</span><kbd>5</kbd></span>
+          </button>
+          <button class="launcher-card" type="button" onclick="launchModule('skin')">
+            <span class="card-badge">06</span>
+            <span class="card-icon">⚙</span>
+            <span class="card-title">MODO LAPD-OS</span>
+            <span class="card-desc">Un botón convierte todo tu Ubuntu en un monitor LAPD-OS: filtro CRT en toda la pantalla, fondo del Sector 4G y terminal 04-B.</span>
+            <span class="card-footer"><span>FILTRO CRT • FONDO • TERMINAL</span><kbd>6</kbd></span>
+          </button>
+        </div>
+
+        <div class="launcher-footer">
+          <span>BLADERUNNER 42 // CREADO POR DAVGALLE</span>
+          <span>[P] FÓSFORO · [M] AUDIO · [F11] PANTALLA COMPLETA · [ESC] MENÚ</span>
+          <span><span id="app-version">v1.0.0</span> <button class="mini-btn app-only" type="button" onclick="window.br42 &amp;&amp; window.br42.quit()">SALIR</button></span>
+        </div>
+      </div>
+    </div>
+    <div class="bezel-label">BLADERUNNER 42 · VISUAL DISPLAY UNIT TC-42 · DAVGALLE</div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 01: LAPD-OS TERMINAL
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-lapdos" class="module">
+  <div class="hardware-chassis">
+    <div class="chassis-header">
+      <div class="header-left">
+        <span class="status-led" id="main-led"></span>
+        <span>LAPD-OS v20.49 // TERMINAL 04-B</span>
+      </div>
+      <div class="badge-tyrell">TYRELL // WALLACE CORP</div>
+      <div data-clock>2049.11.04 // 23:58:00</div>
+    </div>
+
+    <nav class="app-dock">
+      <button class="app-tab active" type="button" data-app="ESPER" onclick="launchApp('ESPER')">[01] ESPER OPTICS</button>
+      <button class="app-tab" type="button" data-app="VKTEST" onclick="launchApp('VKTEST')">[02] VK-TEST LAB</button>
+      <button class="app-tab" type="button" data-app="RADAR" onclick="launchApp('RADAR')">[03] SPINNER HUD</button>
+      <button class="app-tab" type="button" data-app="NEXUS" onclick="launchApp('NEXUS')">[04] NEXUS DB</button>
+      <button class="app-tab" type="button" data-app="SYNTH" onclick="launchApp('SYNTH')">[05] CS-80 SYNTH</button>
+      <button class="app-tab" type="button" data-app="MEMORY" onclick="launchApp('MEMORY')">[06] MEMORY LAB</button>
+    </nav>
+
+    <div class="bezel">
+      <div class="screen crt-monitor" id="crt-screen">
+
+        <!-- APP 01: ESPER -->
+        <div class="app-view active" id="app-ESPER">
+          <div class="grid-3col">
+            <div class="panel">
+              <div class="panel-title"><span>ESPER COMMAND LOG</span><span>TAPE-A</span></div>
+              <div class="terminal-log" id="esper-log"></div>
+              <div class="esper-help">
+                COMANDOS DE VOZ:<br>
+                ENHANCE · ENHANCE 1100 TO 390<br>
+                TRACK 45 RIGHT / LEFT / UP / DOWN<br>
+                STOP · CENTER · PULL BACK<br>
+                HARDCOPY · RESET · LOAD<br>
+                ARRASTRA UNA FOTO AL VISOR
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>SECTOR 4G // PHOTO MATRIX</span><span id="zoom-label">ZOOM: 1.0X</span></div>
+              <div class="esper-view" data-drop="esper" data-drop-label="SUELTA LA FOTO PARA ANALIZARLA">
+                <canvas id="esper-canvas" width="640" height="400"></canvas>
+                <div class="esper-readout">
+                  <span id="esper-zm">ZM 0100</span><span id="esper-ns">NS 0500</span><span id="esper-ew">EW 0800</span>
+                </div>
+              </div>
+              <form class="esper-cmd" onsubmit="esperSubmit(event)">
+                <label for="esper-input">&gt;</label>
+                <input id="esper-input" autocomplete="off" spellcheck="false" placeholder="ESCRIBA UN COMANDO Y PULSE ENTER">
+                <button class="mini-btn" type="button" onclick="esperLoadPhoto()">CARGAR FOTO</button>
+                <button class="mini-btn" type="button" onclick="esperDefaultPhoto()">ORIGINAL</button>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>IMAGE ANALYSIS</span><span>AI-CORE</span></div>
+              <div class="metric-row">
+                <div class="metric-label"><span>RESOLUTION</span><span id="val-res">1080 DPI</span></div>
+                <div class="bar-track"><div class="bar-fill" id="bar-res" style="width: 20%;"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-label"><span>NOISE FILTER</span><span id="val-noise">78%</span></div>
+                <div class="bar-track"><div class="bar-fill amber" id="bar-noise" style="width: 78%;"></div></div>
+              </div>
+              <p class="cyber-text" id="esper-analysis">
+                OBJECT: —<br>
+                SERIAL: —<br>
+                ORIGIN: —
+              </p>
+              <div class="alert-box" id="esper-status">FRAME: UNPROCESSED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP 02: VOIGHT-KAMPFF -->
+        <div class="app-view" id="app-VKTEST">
+          <div class="grid-vk">
+            <div class="panel">
+              <div class="panel-title"><span>SUBJECT IRIS MONITOR</span><span>LIVE CAM</span></div>
+              <div class="vk-eye-screen">
+                <canvas id="vk-eye" width="520" height="260"></canvas>
+                <div class="vk-eye-hud"><span id="vk-pupil-mm">PUPIL Ø 4.1 MM</span><span id="vk-fluct">IRIS FLUCT 0.12</span></div>
+              </div>
+              <div class="metric-row" style="margin-top: 10px;">
+                <div class="metric-label"><span>REPLICANT PROBABILITY</span><span id="vk-prob">50%</span></div>
+                <div class="bar-track"><div class="bar-fill red" id="vk-prob-bar" style="width: 50%;"></div></div>
+              </div>
+              <canvas id="vk-wave" width="520" height="54"></canvas>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>VOIGHT-KAMPFF QUESTIONNAIRE</span><span>CASE #884</span></div>
+              <div class="vk-question-box" id="vk-question">
+                SELECCIONE UNA PREGUNTA PARA INICIAR EL TEST.
+              </div>
+              <div class="vk-response-box" id="vk-response">&gt; ESPERANDO PREGUNTA DEL AGENTE...</div>
+              <div class="vk-questions-menu">
+                <button class="mini-btn" type="button" onclick="askVK(0)">Q1: LA TORTUGA</button>
+                <button class="mini-btn" type="button" onclick="askVK(1)">Q2: PIEL DE BECERRO</button>
+                <button class="mini-btn" type="button" onclick="askVK(2)">Q3: AVISPA EN EL BRAZO</button>
+                <button class="mini-btn" type="button" onclick="askVK(3)">Q4: TU MADRE</button>
+              </div>
+              <div class="vk-verdict-bar">
+                <button class="verdict-btn human" type="button" onclick="verdictVK('HUMAN')">VERDICT: HUMAN</button>
+                <button class="verdict-btn replicant" type="button" onclick="verdictVK('REPLICANT')">VERDICT: RETIRE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP 03: SPINNER HUD -->
+        <div class="app-view" id="app-RADAR">
+          <div class="grid-3col">
+            <div class="panel">
+              <div class="panel-title"><span>AVIONICS</span><span>LAPD-04</span></div>
+              <div class="metric-row">
+                <div class="metric-label"><span>ALTITUDE</span><span id="hud-alt">1,500 FT</span></div>
+                <div class="bar-track"><div class="bar-fill" id="bar-alt" style="width: 43%;"></div></div>
+              </div>
+              <div class="metric-row">
+                <div class="metric-label"><span>THRUST SPEED</span><span id="hud-spd">320 KTS</span></div>
+                <div class="bar-track"><div class="bar-fill amber" id="bar-spd" style="width: 53%;"></div></div>
+              </div>
+              <p class="cyber-text" style="margin-top: 12px;" id="avionics-text">
+                SECTOR: DOWNTOWN LA<br>
+                WEATHER: ACID RAIN (92%)<br>
+                TRAFFIC: DENSE AERIAL<br>
+                AUTOPILOT: <span class="hl" id="autopilot-state">OFF</span>
+              </p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>360&deg; AERIAL RADAR</span><span>ACTIVE PING</span></div>
+              <div class="main-viewport">
+                <div class="radar-circle r1"></div>
+                <div class="radar-circle r2"></div>
+                <div class="radar-sweep"></div>
+                <div class="radar-blips" id="radar-blips">
+                  <div class="radar-blip b1" id="blip-target"></div>
+                  <div class="radar-blip b2"></div>
+                  <div class="radar-blip b3"></div>
+                </div>
+                <div class="radar-ping" id="radar-ping"></div>
+                <div class="hud-coords" id="radar-coords">HDG: 180&deg; S // USE SLIDERS TO STEER</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>PURSUIT TACTICAL</span><span>DISPATCH</span></div>
+              <p class="cyber-text" id="pursuit-text">
+                TARGET: ROGUE SPINNER<br>
+                DISTANCE: 0.8 KM<br>
+                WEAPONS: STANDBY
+              </p>
+              <div class="alert-box" id="siren-box">SIREN: OFF</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP 04: NEXUS DB -->
+        <div class="app-view" id="app-NEXUS">
+          <div class="grid-3col">
+            <div class="panel">
+              <div class="panel-title"><span>REPLICANT FILES</span><span>CLASSIFIED</span></div>
+              <div class="dossier-list" id="dossier-list">
+              </div>
+              <button class="mini-btn" type="button" style="margin-top: auto;" onclick="nexusOpenForm()">+ NUEVA FICHA CON FOTO</button>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>BIOMETRIC DOSSIER</span><span>TYRELL ARCHIVE</span></div>
+              <div class="dossier-print" data-drop="nexus" data-drop-label="SUELTA LA FOTO PARA LA FICHA">
+                <canvas id="nexus-photo" width="190" height="240"></canvas>
+                <div class="dossier-text" id="dossier-display"></div>
+                <div class="dossier-caption">ARCHIVE PHOTO</div>
+                <form class="nexus-form" id="nexus-form" hidden onsubmit="nexusSaveForm(event)">
+                  <div class="nexus-form-title">NUEVA FICHA // TYRELL ARCHIVE</div>
+                  <label>NOMBRE <input id="nf-name" required maxlength="28" placeholder="APELLIDO (Nombre)"></label>
+                  <label>SEXO <select id="nf-sex"><option>M</option><option>F</option><option>X</option></select></label>
+                  <label>MODELO <select id="nf-model"><option>NEXUS 6</option><option>NEXUS 7</option><option>NEXUS 8</option><option selected>NEXUS 9</option><option>HUMANO</option></select></label>
+                  <label>FUNCIÓN <input id="nf-func" maxlength="34" placeholder="Combat / Colonization"></label>
+                  <label>ESTADO <select id="nf-status"><option value="red">RETIREMENT ORDERED</option><option value="amber">CLASSIFIED</option><option value="ok">ACTIVE DUTY</option><option value="red">FUGITIVE</option></select></label>
+                  <div class="nexus-form-photo"><button class="mini-btn" type="button" onclick="nexusPickPhoto()">ELEGIR FOTO</button><span id="nf-photo-name">SIN FOTO</span></div>
+                  <div class="nexus-form-actions"><button class="mini-btn" type="submit">GUARDAR FICHA</button><button class="mini-btn" type="button" onclick="nexusCloseForm()">CANCELAR</button></div>
+                </form>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>GENOME SEQUENCER</span><span>DNA</span></div>
+              <p class="cyber-text" id="dna-code"></p>
+              <div class="alert-box ok" id="db-status">ARCHIVE: VERIFIED</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP 05: CS-80 SYNTH -->
+        <div class="app-view" id="app-SYNTH">
+          <div class="synth-layout">
+            <div class="panel" style="height: 100%;">
+              <div class="panel-title"><span>YAMAHA CS-80 // ANALOG POLY-SYNTH</span><span>TECLADO: A S D F G H J K L Ñ</span></div>
+              <div class="synth-controls-row">
+                <div>WAVEFORM: <span id="synth-wave-label" class="hl" style="color: var(--accent);">SAWTOOTH (BLADE LEAD)</span></div>
+                <button class="mini-btn" type="button" id="btn-arp" onclick="toggleArp()">ARPEGGIATOR: OFF</button>
+              </div>
+              <canvas id="synth-scope" width="800" height="90"></canvas>
+              <div class="keyboard-rack" id="keyboard-rack"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- APP 06: MEMORY LAB -->
+        <div class="app-view" id="app-MEMORY">
+          <div class="grid-3col">
+            <div class="panel">
+              <div class="panel-title"><span>MEMORY PARAMETERS</span><span>NEURAL</span></div>
+              <p class="cyber-text">
+                AJUSTE LOS DESLIZADORES INFERIORES PARA ESCULPIR LA DENSIDAD EMOCIONAL:<br><br>
+                &bull; SLIDER 1: EMOTION (TONO)<br>
+                &bull; SLIDER 2: CLARITY (NITIDEZ)<br>
+                &bull; SLIDER 3: TRAUMA (PULSO)
+              </p>
+              <div class="memory-buttons">
+                <button class="mini-btn" type="button" onclick="memoryLoad()">CARGAR RECUERDO (FOTO/VÍDEO)</button>
+                <button class="mini-btn" type="button" onclick="generateMemory()">FORGE NEW MEMORY</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>NEURAL HOLOGRAM SPHERE</span><span>STELLINE OS</span></div>
+              <div class="main-viewport memory-viewport" data-drop="memory" data-drop-label="SUELTA UN RECUERDO">
+                <div class="memory-orb" id="memory-orb"></div>
+                <div class="memory-media" id="memory-media"></div>
+                <div class="hud-coords" id="memory-desc">MEMORY: WOODEN HORSE // 2021.06.10</div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-title"><span>AUTHENTICITY SCAN</span><span>LEGAL</span></div>
+              <p class="cyber-text" id="memory-analysis">
+                ORIGIN: SYNTHETIC IMPLANT<br>
+                EMOTIONAL RESONANCE: 94%<br>
+                <span class="alert">WARNING: IMPLANTING REAL MEMORIES IS ILLEGAL.</span>
+              </p>
+              <div class="alert-box" id="memory-status">STATUS: SYNTHETIC</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BOTONERA FÍSICA INFERIOR -->
+    <div class="physical-deck">
+      <div class="btn-group">
+        <button class="prop-btn" type="button" id="hw-btn-1" onclick="hardwareBtn(1)">ENHANCE</button>
+        <button class="prop-btn" type="button" id="hw-btn-2" onclick="hardwareBtn(2)">AUTO-TRACK</button>
+        <button class="prop-btn" type="button" id="hw-btn-3" onclick="hardwareBtn(3)">HARDCOPY</button>
+      </div>
+
+      <div class="slider-bank">
+        <label class="slider-control"><span id="lbl-s1">PAN_X</span><input type="range" id="slider-1" oninput="hardwareSlider(1, this.value)"></label>
+        <label class="slider-control"><span id="lbl-s2">TILT_Y</span><input type="range" id="slider-2" oninput="hardwareSlider(2, this.value)"></label>
+        <label class="slider-control"><span id="lbl-s3">MAGNIFY</span><input type="range" id="slider-3" oninput="hardwareSlider(3, this.value)"></label>
+      </div>
+
+      <div class="btn-group" style="justify-content: flex-end;">
+        <button class="prop-btn" type="button" id="hw-btn-4" onclick="hardwareBtn(4)">CENTER</button>
+        <button class="prop-btn danger" type="button" id="hw-btn-5" onclick="hardwareBtn(5)">PULL BACK</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 02: VID-PHON // CABINA PÚBLICA
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-vidphon" class="module">
+  <div class="booth">
+    <div class="booth-top">
+      <span class="booth-brand">PAN AM</span>
+      <span>PUBLIC VIDEO TELEPHONE // CABINA 4G-117</span>
+      <span data-clock>2049.11.04 // 23:58:00</span>
+    </div>
+
+    <div class="booth-body">
+      <div class="booth-left">
+        <div class="bezel">
+          <div class="screen vp-screen" data-drop="vidphon" data-drop-label="SUELTA UN VÍDEO PARA LA LLAMADA">
+            <canvas id="vp-canvas" width="200" height="150"></canvas>
+            <div class="vp-overlay">
+              <div class="vp-status" id="vp-status">VID-PHON // READY</div>
+              <div class="vp-transcript" id="vp-transcript" aria-live="polite"></div>
+            </div>
+            <div class="vp-timer" id="vp-timer"></div>
+          </div>
+        </div>
+        <div class="booth-plate">VID-PHON</div>
+      </div>
+
+      <div class="booth-right">
+        <div class="led-window" aria-label="Número marcado">
+          <div class="led-ghost" aria-hidden="true">888-8888</div>
+          <div class="led-digits" id="vp-number">___-____</div>
+        </div>
+        <div class="led-msg blink" id="vp-msg">PLEASE DEPOSIT $1.25</div>
+        <div class="led-credit">CRÉDITO <span id="vp-credit">$0.00</span></div>
+
+        <div class="booth-panel">
+          <div class="vidphon-keypad">
+            <button class="vp-key" type="button" data-dtmf="1" onclick="dialDTMF('1')">1</button>
+            <button class="vp-key" type="button" data-dtmf="2" onclick="dialDTMF('2')">2</button>
+            <button class="vp-key" type="button" data-dtmf="3" onclick="dialDTMF('3')">3</button>
+            <button class="vp-key" type="button" data-dtmf="4" onclick="dialDTMF('4')">4</button>
+            <button class="vp-key" type="button" data-dtmf="5" onclick="dialDTMF('5')">5</button>
+            <button class="vp-key" type="button" data-dtmf="6" onclick="dialDTMF('6')">6</button>
+            <button class="vp-key" type="button" data-dtmf="7" onclick="dialDTMF('7')">7</button>
+            <button class="vp-key" type="button" data-dtmf="8" onclick="dialDTMF('8')">8</button>
+            <button class="vp-key" type="button" data-dtmf="9" onclick="dialDTMF('9')">9</button>
+            <button class="vp-key" type="button" data-dtmf="*" onclick="dialDTMF('*')">*</button>
+            <button class="vp-key" type="button" data-dtmf="0" onclick="dialDTMF('0')">0</button>
+            <button class="vp-key" type="button" data-dtmf="#" onclick="dialDTMF('#')">#</button>
+          </div>
+          <div class="vp-actions">
+            <button class="vp-action coin-slot" type="button" onclick="insertCoin()">25¢</button>
+            <button class="vp-action" type="button" onclick="dialClear()">CLR</button>
+            <button class="vp-action call" type="button" onclick="placeCall()">CALL ▶</button>
+            <button class="vp-action hangup" type="button" onclick="hangupCall()">HANG UP</button>
+          </div>
+        </div>
+
+        <div class="vidphon-contacts">
+          <div class="contact-title">SPEED DIAL (INSERTA MONEDAS SI HACE FALTA):</div>
+          <button class="mini-btn" type="button" onclick="speedDial('RACHAEL')">RACHAEL</button>
+          <button class="mini-btn" type="button" onclick="speedDial('GAFF')">GAFF</button>
+          <button class="mini-btn" type="button" onclick="speedDial('LAPD')">LAPD CENTRAL</button>
+          <button class="mini-btn" type="button" onclick="speedDial('MIRROR')">WEBCAM // ESPEJO</button>
+          <button class="mini-btn" type="button" onclick="speedDial('CUSTOM')" id="vp-custom-btn">VÍDEO PROPIO</button>
+          <button class="mini-btn" type="button" onclick="vpLoadVideo()">CARGAR VÍDEO…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 03: SPINNER COCKPIT
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-spinner" class="module">
+  <div class="spinner-wrap">
+    <div class="spinner-header">
+      <span>LAPD SPINNER // CRUISER 04-B</span>
+      <span id="spinner-mode-indicator">MODE: DRIVE</span>
+      <span data-clock>2049.11.04 // 23:58:00</span>
+    </div>
+
+    <div class="spinner-cockpit">
+      <div class="spinner-panel area-approach">
+        <div class="panel-title"><span>APPROACH GUIDANCE</span><span>FLECHAS ← ↑ → ↓</span></div>
+        <div class="bezel bezel-sm"><div class="screen"><canvas id="approach-canvas" width="440" height="300"></canvas></div></div>
+        <div class="spinner-controls">
+          <button class="prop-btn" type="button" onclick="spinnerPitch(+5)">▲ PITCH UP</button>
+          <button class="prop-btn" type="button" onclick="spinnerPitch(-5)">▼ PITCH DN</button>
+          <button class="prop-btn" type="button" onclick="spinnerRoll(-5)">◄ ROLL L</button>
+          <button class="prop-btn" type="button" onclick="spinnerRoll(+5)">ROLL R ►</button>
+        </div>
+      </div>
+
+      <div class="spinner-panel area-atmos">
+        <div class="panel-title"><span>EXTERIOR MONITOR</span><span>SENSOR-7</span></div>
+        <div class="bezel bezel-sm" style="flex: 1; display: flex;">
+          <div class="screen atmos-screen" style="flex: 1;">
+            <div class="atmos-title">ATMOS CTR</div>
+            <div class="atmos-rows" id="atmos-rows"></div>
+            <div class="atmos-foot"><span id="atmos-code">40817</span><span id="atmos-sector">SC 4</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spinner-panel area-radar">
+        <div class="panel-title"><span>AERIAL TRAFFIC RADAR</span><span>LA SECTOR 4G</span></div>
+        <div class="spinner-radar">
+          <div class="bezel bezel-sm" style="border-radius: 50%;"><div class="screen"><canvas id="spinner-radar-canvas" width="300" height="300"></canvas></div></div>
+        </div>
+        <div class="spinner-radar-info">
+          <span id="spinner-targets">TARGETS: 12</span>
+          <span id="spinner-range">RANGE: 2.4 KM</span>
+        </div>
+      </div>
+
+      <div class="spinner-panel area-tele">
+        <div class="panel-title"><span>TURBINE TELEMETRY</span><span>ENG-1 / ENG-2</span></div>
+        <div class="turbine-grid">
+          <div class="turbine-row"><span>ENG-1 RPM</span><div class="bar-track"><div class="bar-fill" id="turbine-1"></div></div><span id="turbine-1-val">—</span></div>
+          <div class="turbine-row"><span>ENG-2 RPM</span><div class="bar-track"><div class="bar-fill amber" id="turbine-2"></div></div><span id="turbine-2-val">—</span></div>
+          <div class="turbine-row"><span>FUEL</span><div class="bar-track"><div class="bar-fill" id="fuel-bar"></div></div><span id="fuel-val">—</span></div>
+          <div class="turbine-row"><span>ALT</span><div class="bar-track"><div class="bar-fill amber" id="alt-bar"></div></div><span id="alt-val">—</span></div>
+          <div class="turbine-row"><span>SPD</span><div class="bar-track"><div class="bar-fill" id="spd-bar"></div></div><span id="spd-val">—</span></div>
+        </div>
+        <div class="spinner-mode-switch">
+          <button class="prop-btn" type="button" id="btn-mode-drive" onclick="setSpinnerMode('DRIVE')">DRIVE</button>
+          <button class="prop-btn" type="button" id="btn-mode-hover" onclick="setSpinnerMode('HOVER')">HOVER</button>
+          <button class="prop-btn" type="button" id="btn-mode-fly" onclick="setSpinnerMode('FLY')">FLY</button>
+        </div>
+      </div>
+
+      <div class="spinner-panel area-radio">
+        <div class="panel-title"><span>LAPD POLICE RADIO</span><span>CH-7 ENCRYPTED</span></div>
+        <div class="radio-display" id="radio-display"></div>
+        <div class="radio-controls">
+          <button class="mini-btn" type="button" onclick="radioTransmit('REQUEST BACKUP')">REQ BACKUP</button>
+          <button class="mini-btn" type="button" onclick="radioTransmit('SUSPECT SPOTTED')">SUSPECT</button>
+          <button class="mini-btn" type="button" onclick="radioTransmit('PURSUIT ENGAGED')">PURSUIT</button>
+          <button class="mini-btn" type="button" onclick="radioTransmit('NEED EXTRACT')">EXTRACT</button>
+        </div>
+        <div class="radio-status" id="radio-status">RADIO: STANDBY</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 04: WALLACE // DNA SEQUENCER
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-wallace" class="module">
+  <div class="wallace-wrap">
+    <div class="wallace-header">
+      <span>WALLACE CORP // GENETIC SEQUENCER</span>
+      <span id="wallace-status">STATUS: IDLE</span>
+      <span>TYRELL ARCHIVE // 2049</span>
+    </div>
+
+    <div class="wallace-body">
+      <div class="wallace-panel">
+        <div class="panel-title"><span>DNA DOUBLE HELIX</span><span>LIVE RENDER</span></div>
+        <div class="bezel bezel-sm"><div class="screen"><canvas id="dna-helix-canvas" width="400" height="380"></canvas></div></div>
+        <div class="helix-info" id="helix-info">SAMPLE: NONE // AWAITING INPUT</div>
+      </div>
+
+      <div class="wallace-panel">
+        <div class="panel-title"><span>BIOLOGICAL SAMPLE SCANNER</span><span>INPUT</span></div>
+        <div class="bezel bezel-sm">
+          <div class="screen scanner-viewport">
+            <div class="scanner-grid"></div>
+            <div class="scanner-sweep" id="scanner-sweep"></div>
+            <div class="scanner-sample" id="scanner-sample">◈</div>
+          </div>
+        </div>
+        <div class="scanner-controls">
+          <button class="mini-btn" type="button" onclick="loadSample('SNAKE_SCALE')">SNAKE SCALE</button>
+          <button class="mini-btn" type="button" onclick="loadSample('HUMAN_BLOOD')">HUMAN BLOOD</button>
+          <button class="mini-btn" type="button" onclick="loadSample('REPLICANT_TISSUE')">REPLICANT TISSUE</button>
+          <button class="mini-btn" type="button" onclick="loadSample('UNKNOWN')">UNKNOWN</button>
+        </div>
+        <div class="scanner-result" id="scanner-result">SAMPLE: NONE // PRESS TO SCAN</div>
+      </div>
+
+      <div class="wallace-panel">
+        <div class="panel-title"><span>SEQUENCE COMPARISON</span><span>HUMAN vs REPLICANT</span></div>
+        <div class="bezel bezel-sm" style="flex: 1; display: flex;">
+          <div class="screen comparison-viewport">
+            <div class="comparison-row">
+              <span class="comparison-label">HUMAN:</span>
+              <span class="comparison-seq" id="human-seq">ATCG-ATCG-ATCG-ATCG</span>
+              <span class="comparison-match" id="human-match">REF</span>
+            </div>
+            <div class="comparison-row">
+              <span class="comparison-label">SAMPLE:</span>
+              <span class="comparison-seq" id="sample-seq">————</span>
+              <span class="comparison-match" id="sample-match">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="comparison-result" id="comparison-result">SELECT A SAMPLE TO BEGIN COMPARISON</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 05: ARCHIVO MULTIMEDIA
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-archive" class="module">
+  <div class="spinner-wrap archive-wrap" data-drop="archive" data-drop-label="SUELTA FOTOS O VÍDEOS">
+    <div class="spinner-header">
+      <span>BLADERUNNER 42 // ARCHIVO MULTIMEDIA</span>
+      <span id="archive-count">0 ARCHIVOS</span>
+      <span class="archive-actions">
+        <button class="mini-btn" type="button" onclick="archiveAdd()">+ AÑADIR</button>
+        <button class="mini-btn app-only" type="button" onclick="window.br42.openMediaFolder()">ABRIR CARPETA</button>
+      </span>
+    </div>
+    <div class="bezel" style="flex: 1; min-height: 0; display: flex;">
+      <div class="screen archive-screen">
+        <div class="archive-grid" id="archive-grid"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MÓDULO 06: SYSTEM SKIN (fase 2)
+     ═══════════════════════════════════════════════════════════════ -->
+<section id="module-skin" class="module">
+  <div class="spinner-wrap skin-wrap">
+    <div class="spinner-header">
+      <span>BLADERUNNER 42 // SYSTEM SKIN // LAPD-OS</span>
+      <span id="skin-state">ESTADO: —</span>
+      <span data-clock>2049.11.04 // 23:58:00</span>
+    </div>
+    <div class="skin-grid">
+      <div class="spinner-panel lapd-panel">
+        <div class="panel-title"><span>MODO LAPD-OS // NÚCLEO</span><span id="lapd-badge">OFF</span></div>
+        <div class="lapd-core">
+          <canvas id="lapd-core-canvas" width="360" height="360"></canvas>
+          <button class="lapd-switch" id="lapd-switch" type="button" onclick="lapdToggle()">
+            <span class="lapd-switch-label">MODO LAPD-OS</span>
+            <span class="lapd-switch-state" id="lapd-switch-state">OFF</span>
+            <span class="lapd-switch-hint" id="lapd-switch-hint">PULSA PARA ACTIVAR</span>
+          </button>
+        </div>
+        <div class="lapd-subsys" id="lapd-subsys">
+          <div class="ss" data-ss="optic"><i></i><span>RETÍCULA ÓPTICA</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+          <div class="ss real" data-ss="crt"><i></i><span>FÓSFORO P31 // FILTRO CRT</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+          <div class="ss" data-ss="shader"><i></i><span>INYECCIÓN EN COMPOSITOR</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+          <div class="ss real" data-ss="desktop"><i></i><span>PROYECCIÓN SECTOR 4G // FONDO</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+          <div class="ss real" data-ss="shell"><i></i><span>TERMINAL 04-B // SHELL</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+          <div class="ss" data-ss="link"><i></i><span>ENLACE TYRELL // ARCHIVO</span><b>STANDBY</b><div class="ss-bar"><div></div></div></div>
+        </div>
+        <div class="lapd-footer">
+          <label class="skin-option"><input type="checkbox" id="skin-dry"> SIMULAR</label>
+          <span class="lapd-note" id="lapd-note"></span>
+          <button class="mini-btn danger-mini" type="button" onclick="lapdUninstall()">DESINSTALAR TODO</button>
+        </div>
+      </div>
+      <div class="spinner-panel skin-console-panel">
+        <div class="panel-title"><span>FILTRO CRT // AJUSTES EN DIRECTO</span><span id="crt-state">—</span></div>
+        <div class="crt-controls" id="crt-controls">
+          <label class="crt-toggle"><input type="checkbox" data-crt="enabled"> ACTIVADO</label>
+          <label class="crt-toggle"><input type="checkbox" data-crt="animated"> ANIMADO (gasta más batería)</label>
+          <label>LÍNEAS DE BARRIDO <input type="range" min="0" max="1" step="0.01" data-crt="scanlines"></label>
+          <label>MÁSCARA RGB <input type="range" min="0" max="1" step="0.01" data-crt="mask"></label>
+          <label>VIÑETA <input type="range" min="0" max="1" step="0.01" data-crt="vignette"></label>
+          <label>RUIDO <input type="range" min="0" max="1" step="0.01" data-crt="noise"></label>
+          <label>PARPADEO <input type="range" min="0" max="1" step="0.01" data-crt="flicker"></label>
+          <label>BRILLO DE FÓSFORO <input type="range" min="0" max="1" step="0.01" data-crt="glow"></label>
+          <label>COLOR CORRIDO <input type="range" min="0" max="4" step="0.1" data-crt="aberration"></label>
+          <label>CURVATURA <input type="range" min="0" max="0.15" step="0.005" data-crt="curvature"></label>
+          <label>TINTE MONOCROMO <input type="range" min="0" max="1" step="0.01" data-crt="tint"></label>
+          <label>COLOR <select data-crt="color"><option value="cyan">CIAN</option><option value="amber">ÁMBAR</option><option value="green">VERDE</option><option value="white">BLANCO</option></select></label>
+          <div class="crt-presets">
+            <button class="mini-btn" type="button" onclick="crtPreset('suave')">SUAVE</button>
+            <button class="mini-btn" type="button" onclick="crtPreset('tubo')">TUBO 1982</button>
+            <button class="mini-btn" type="button" onclick="crtPreset('fosforo')">FÓSFORO</button>
+            <button class="mini-btn" type="button" onclick="crtPreset('ambar')">ÁMBAR</button>
+          </div>
+        </div>
+        <div class="panel-title" style="margin-top: 1vh;"><span>CONSOLA DE INSTALACIÓN</span><span id="skin-busy">EN ESPERA</span></div>
+        <div class="bezel bezel-sm" style="flex: 1; min-height: 0; display: flex;">
+          <div class="screen skin-console"><div id="skin-log" class="skin-log"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="drop-overlay" id="drop-overlay"><span id="drop-label">SUELTA EL ARCHIVO</span></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="logo.js"></script>
+<script src="media.js"></script>
+<script src="app.js"></script>
+<script src="intro.js"></script>
+</body>
+</html>

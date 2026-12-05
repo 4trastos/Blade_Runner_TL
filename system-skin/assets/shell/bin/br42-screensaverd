@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# br42-screensaverd — lanza el salvapantallas de BladeRunner 42 tras unos minutos de inactividad.
+# Configuración: ~/.config/bladerunner42/screensaver.conf  (IDLE_MIN=4)
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/bladerunner42/screensaver.conf"
+IDLE_MIN=4
+[ -r "$CONF" ] && . "$CONF"
+LIMIT=$(( IDLE_MIN * 60 * 1000 ))
+pid=""
+
+idle_ms() {
+  gdbus call --session --dest org.gnome.Mutter.IdleMonitor \
+    --object-path /org/gnome/Mutter/IdleMonitor/Core \
+    --method org.gnome.Mutter.IdleMonitor.GetIdletime 2>/dev/null | grep -oE '[0-9]+' | head -n1
+}
+inhibited() { # 8 = inactividad inhibida (vídeo a pantalla completa, presentaciones…)
+  gdbus call --session --dest org.gnome.SessionManager --object-path /org/gnome/SessionManager \
+    --method org.gnome.SessionManager.IsInhibited 8 2>/dev/null | grep -q true
+}
+locked() {
+  gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver \
+    --method org.gnome.ScreenSaver.GetActive 2>/dev/null | grep -q true
+}
+running() { [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; }
+
+while sleep 10; do
+  ms=$(idle_ms)
+  [ -z "$ms" ] && continue
+  if running; then
+    # Si GNOME bloquea la pantalla, cerramos el salvapantallas
+    if locked; then kill "$pid" 2>/dev/null; pid=""; fi
+    continue
+  fi
+  if [ "$ms" -ge "$LIMIT" ] && ! inhibited && ! locked; then
+    br42 --screensaver >/dev/null 2>&1 &
+    pid=$!
+  fi
+done

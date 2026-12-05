@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# vk — test de empatía interactivo en la terminal (versión LAPD-OS)
+ph=$'\e[38;2;116;228;255m'; am=$'\e[38;2;255;194;61m'; dim=$'\e[38;2;43;127;153m'
+red=$'\e[38;2;255;59;48m'; hi=$'\e[38;2;220;248;255m'; rst=$'\e[0m'
+
+preguntas=(
+  "Encuentras un pájaro con un ala rota en la acera. Llegas tarde al trabajo. ¿Qué haces?"
+  "Un niño llora en el metro y nadie le hace caso. Describe lo que sientes."
+  "Te enteras de que tu mejor recuerdo de la infancia nunca ocurrió. ¿Qué cambia?"
+  "Un perro callejero te sigue tres manzanas bajo la lluvia. Continúa."
+  "Alguien te regala una foto antigua de una familia que no conoces. ¿La guardas?"
+  "Ves cómo apagan para siempre a un androide doméstico. Él te mira. ¿Qué piensas?"
+  "Tu vecino deja de saludarte sin motivo. ¿Por qué crees que es?"
+  "Sueñas con un lugar en el que nunca has estado, cada noche. Descríbelo."
+)
+
+clear
+printf '%s╔════════════════════════════════════════════════╗\n║  %sVK-TEST // INTERROGATORIO DE EMPATÍA  %sCASE #%04d%s║\n╚════════════════════════════════════════════════╝%s\n\n' \
+  "$dim" "$am" "$ph" $((RANDOM % 9999)) "$dim" "$rst"
+printf '%sResponde con sinceridad. Se miden tiempo de reacción y longitud.%s\n\n' "$dim" "$rst"
+
+score=0
+mapfile -t orden < <(printf '%s\n' "${!preguntas[@]}" | shuf | head -n 4)
+n=1
+for i in "${orden[@]}"; do
+  printf '%s[Q%d]%s %s%s%s\n' "$am" "$n" "$rst" "$hi" "${preguntas[$i]}" "$rst"
+  t0=$(date +%s%N)
+  read -r -p "${ph}> ${rst}" resp
+  t1=$(date +%s%N)
+  ms=$(( (t1 - t0) / 1000000 ))
+  len=${#resp}
+  pupila=$(( 20 + RANDOM % 40 ))
+  # Respuestas instantáneas o muy cortas suben la probabilidad
+  p=0
+  [ "$ms" -lt 2500 ] && p=$((p + 30))
+  [ "$len" -lt 12 ] && p=$((p + 25))
+  [ "$len" -gt 60 ] && p=$((p - 15))
+  p=$((p + pupila / 3))
+  score=$((score + p))
+  printf '%s   reacción %d ms // dilatación +%d%% // rubor capilar %s%s\n\n' "$dim" "$ms" "$pupila" \
+    "$([ $((RANDOM % 2)) -eq 0 ] && echo 'DETECTADO' || echo 'AUSENTE')" "$rst"
+  n=$((n + 1))
+done
+
+prob=$(( score / 4 ))
+[ "$prob" -gt 99 ] && prob=99
+[ "$prob" -lt 3 ] && prob=3
+printf '%sPROBABILIDAD DE REPLICANTE: %s%d%%%s\n' "$dim" "$([ $prob -ge 60 ] && echo "$red" || echo "$ph")" "$prob" "$rst"
+if [ "$prob" -ge 60 ]; then
+  printf '%s> VEREDICTO: SUJETO SOSPECHOSO. SE RECOMIENDA SEGUNDO TEST.%s\n' "$red" "$rst"
+else
+  printf '%s> VEREDICTO: SUJETO CLASIFICADO COMO HUMANO. CASO CERRADO.%s\n' "$ph" "$rst"
+fi

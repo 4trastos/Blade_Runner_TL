@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# esper <foto> — abre una foto en el analizador ESPER de BladeRunner 42
+if [ -z "${1:-}" ]; then
+  echo "uso: esper <foto.jpg|png|webp>" >&2
+  exit 1
+fi
+if [ ! -f "$1" ]; then
+  echo "esper: no existe el archivo '$1'" >&2
+  exit 1
+fi
+printf '\e[38;2;255;194;61m> ESPER: CARGANDO %s ...\e[0m\n' "$(basename "$1" | tr '[:lower:]' '[:upper:]')"
+nohup br42 --esper "$(realpath "$1")" >/dev/null 2>&1 &
+disown

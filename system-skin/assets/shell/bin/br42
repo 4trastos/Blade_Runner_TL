@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Lanza la app BladeRunner 42 (instalada con .deb o como AppImage)
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/bladerunner42/launcher"
+bin=""
+[ -r "$CONF" ] && bin=$(cat "$CONF")
+if [ -z "$bin" ] || [ ! -x "$bin" ]; then
+  if command -v bladerunner42 >/dev/null 2>&1; then
+    bin=$(command -v bladerunner42)
+  else
+    bin=$(ls -1t "$HOME"/Applications/BladeRunner42*.AppImage "$HOME"/Descargas/BladeRunner42*.AppImage "$HOME"/Downloads/BladeRunner42*.AppImage 2>/dev/null | head -n1)
+  fi
+fi
+if [ -z "$bin" ]; then
+  echo "BladeRunner 42 no encontrado. Instala el .deb o guarda el AppImage en ~/Applications." >&2
+  exit 1
+fi
+exec "$bin" "$@"

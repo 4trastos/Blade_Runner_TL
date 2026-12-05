@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# br42-crt — controla el filtro CRT de pantalla completa de BladeRunner 42
+#   br42-crt on | off | status | reset
+#   br42-crt set scanlines=0.5 tint=0.8 color=amber animated=true
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/bladerunner42/crt.json"
+mkdir -p "$(dirname "$CONF")"
+cmd="${1:-status}"; shift || true
+
+python3 - "$CONF" "$cmd" "$@" <<'PY'
+import json, sys, os
+path, cmd, args = sys.argv[1], sys.argv[2], sys.argv[3:]
+DEFAULTS = {"enabled": True, "confirmed": False, "animated": False, "scanlines": 0.35, "mask": 0.25,
+            "vignette": 0.45, "noise": 0.25, "flicker": 0.2, "tint": 0.0, "color": "cyan",
+            "aberration": 1.0, "curvature": 0.0, "glow": 0.3}
+try:
+    cfg = {**DEFAULTS, **json.load(open(path))}
+except Exception:
+    cfg = dict(DEFAULTS)
+
+def save():
+    tmp = path + ".tmp"
+    json.dump(cfg, open(tmp, "w"), indent=2)
+    os.replace(tmp, path)
+
+if cmd == "on":
+    cfg["enabled"] = True; save(); print("Filtro CRT: ACTIVADO" + ("" if cfg["confirmed"] else " (confirma en el aviso de 20 s)"))
+elif cmd == "off":
+    cfg["enabled"] = False; save(); print("Filtro CRT: DESACTIVADO")
+elif cmd == "reset":
+    cfg = dict(DEFAULTS); cfg["enabled"] = False; save(); print("Ajustes por defecto (filtro desactivado)")
+elif cmd == "set":
+    for a in args:
+        if "=" not in a:
+            sys.exit(f"formato: clave=valor ({a})")
+        k, v = a.split("=", 1)
+        if k not in DEFAULTS:
+            sys.exit(f"clave desconocida: {k}. Válidas: {', '.join(DEFAULTS)}")
+        d = DEFAULTS[k]
+        cfg[k] = (v.lower() in ("1", "true", "si", "sí", "on")) if isinstance(d, bool) else (float(v) if isinstance(d, float) else v)
+    save(); print("Ajustes guardados")
+elif cmd == "status":
+    print(json.dumps(cfg, indent=2))
+else:
+    sys.exit("uso: br42-crt on|off|status|reset|set clave=valor …")
+PY

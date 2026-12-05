@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=BladeRunner 42
+Comment=Sonidos de sintetizador LAPD-OS // creado por davgalle
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

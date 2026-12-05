@@ -1,0 +1,8 @@
+{
+  "uuid": "bladerunner42-crt@davgalle",
+  "name": "BladeRunner 42 // Filtro CRT",
+  "description": "Convierte toda la pantalla en un monitor analógico: líneas de barrido, máscara RGB, viñeta, ruido y parpadeo. Se configura desde la app BladeRunner 42 o con el comando br42-crt. Creado por davgalle.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/davgalle/bladerunner42",
+  "version": 1
+}

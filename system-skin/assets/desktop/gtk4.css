@@ -1,0 +1,33 @@
+/* >>> bladerunner42 >>> */
+/* BladeRunner 42 // LAPD-OS — colores para apps GTK4/libadwaita. Creado por davgalle */
+@define-color accent_color #74e4ff;
+@define-color accent_bg_color #1a9ec2;
+@define-color accent_fg_color #001018;
+@define-color window_bg_color #060f16;
+@define-color window_fg_color #cfefff;
+@define-color view_bg_color #03090e;
+@define-color view_fg_color #cfefff;
+@define-color headerbar_bg_color #0a1822;
+@define-color headerbar_fg_color #9fe6ff;
+@define-color sidebar_bg_color #07131b;
+@define-color sidebar_fg_color #9fe6ff;
+@define-color popover_bg_color #0a1822;
+@define-color dialog_bg_color #0a1822;
+@define-color card_bg_color rgba(116, 228, 255, 0.05);
+:root {
+  --accent-color: #74e4ff;
+  --accent-bg-color: #1a9ec2;
+  --accent-fg-color: #001018;
+  --window-bg-color: #060f16;
+  --window-fg-color: #cfefff;
+  --view-bg-color: #03090e;
+  --view-fg-color: #cfefff;
+  --headerbar-bg-color: #0a1822;
+  --headerbar-fg-color: #9fe6ff;
+  --sidebar-bg-color: #07131b;
+  --sidebar-fg-color: #9fe6ff;
+  --popover-bg-color: #0a1822;
+  --dialog-bg-color: #0a1822;
+  --card-bg-color: rgba(116, 228, 255, 0.05);
+}
+/* <<< bladerunner42 <<< */

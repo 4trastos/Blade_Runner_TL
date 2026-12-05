@@ -1,0 +1,11 @@
+/* >>> bladerunner42 >>> */
+/* BladeRunner 42 // LAPD-OS — colores para apps GTK3. Creado por davgalle */
+@define-color theme_bg_color #060f16;
+@define-color theme_fg_color #cfefff;
+@define-color theme_base_color #03090e;
+@define-color theme_text_color #cfefff;
+@define-color theme_selected_bg_color #1a9ec2;
+@define-color theme_selected_fg_color #001018;
+@define-color accent_bg_color #1a9ec2;
+@define-color accent_color #74e4ff;
+/* <<< bladerunner42 <<< */

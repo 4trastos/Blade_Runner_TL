@@ -1,0 +1,61 @@
+# BladeRunner 42 // tema de GRUB — creado por davgalle
+title-text: ""
+desktop-image: "background.png"
+desktop-image-scale-method: "stretch"
+desktop-color: "#000000"
+terminal-font: "@FONT_SM@"
+message-font: "@FONT_SM@"
+message-color: "#74e4ff"
+
++ label {
+  left = 28%
+  top = 40%
+  width = 44%
+  align = "left"
+  text = "> SELECT BOOT SEQUENCE_"
+  font = "@FONT_SM@"
+  color = "#ffc23d"
+}
+
++ boot_menu {
+  left = 28%
+  top = 44%
+  width = 44%
+  height = 34%
+  item_font = "@FONT_MD@"
+  selected_item_font = "@FONT_MD@"
+  item_color = "#74e4ff"
+  selected_item_color = "#ffc23d"
+  item_height = 36
+  item_padding = 10
+  item_spacing = 6
+  icon_width = 0
+  icon_height = 0
+  item_icon_space = 0
+  selected_item_pixmap_style = "select_*.png"
+  scrollbar = false
+}
+
++ progress_bar {
+  id = "__timeout__"
+  left = 28%
+  top = 82%
+  width = 44%
+  height = 24
+  font = "@FONT_SM@"
+  text_color = "#dcf8ff"
+  fg_color = "#1a9ec2"
+  bg_color = "#04202f"
+  border_color = "#134257"
+  text = "@TIMEOUT_NOTIFICATION_LONG@"
+}
+
++ label {
+  left = 0
+  top = 95%
+  width = 100%
+  align = "center"
+  text = "BLADERUNNER 42 // LAPD-OS BOOTLOADER // CREADO POR DAVGALLE"
+  font = "@FONT_SM@"
+  color = "#2b7f99"
+}
