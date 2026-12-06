@@ -39,10 +39,7 @@ Todo el arte es procedural u original: la ciudad, el ojo, la foto del ESPER, la 
 | ![Menú principal](docs/screenshots/02-menu.png) **Menú principal** | ![ESPER](docs/screenshots/03-esper.png) **ESPER**: zoom y rastreo por comandos |
 | ![Test de empatía](docs/screenshots/04-voight-kampff.png) **Test de empatía**: ojo con pupila reactiva | ![Spinner](docs/screenshots/05-spinner.png) **Cabina Spinner**: guía de aproximación, radar y radio |
 | ![Vid-Phon](docs/screenshots/06-vidphon.png) **Vid-Phon**: cabina pública con webcam | ![Modo LAPD-OS](docs/screenshots/07-modo-lapd-os.png) **MODO LAPD-OS**: un botón para todo |
-
-**Filtro CRT en todo el escritorio** (original · suave · fósforo):
-
-![Filtro CRT](docs/screenshots/08-filtro-crt.png)
+| ![Filtro CRT](docs/screenshots/08-filtro-crt.png) **Filtro CRT en todo el escritorio**: 100% custom | ![Filtro CRT](docs/screenshots/08-filtro-crt02.png) **Filtro CRT - Config**: Sin root |
 
 ---
 
